@@ -1,5 +1,4 @@
-﻿Dưới đây là **README.md** viết theo hướng **bàn giao + tài liệu kỹ thuật**, để bạn để lại cho người sau (và cũng là bằng chứng chuyên môn khi ghi CV). Bạn chỉ cần chỉnh lại vài chỗ trong ngoặc `[...]` cho khớp thực tế.
-
+﻿Dưới đây là **README.md** viết theo hướng **bàn giao + tài liệu kỹ thuật**
 ```markdown
 # Muro Warehouse – Hệ thống quản lý kho nội bộ
 
