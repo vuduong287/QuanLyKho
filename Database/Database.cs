@@ -8,7 +8,7 @@ namespace QuanLyKho.Database
     {
         // ✅ ĐÚNG - dùng @ (verbatim)
         private static readonly string connectionString =
-            @"Server=2608-1PTMGK4,1433;Database=WarehouseDB;User Id=warehouse_app;Password=123456;TrustServerCertificate=True;Connect Timeout=5;";
+            @"";
 
         public static SqlConnection GetConnection()
         {
