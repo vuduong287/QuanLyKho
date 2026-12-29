@@ -1,0 +1,736 @@
+﻿/* =========================================================
+   WAREHOUSE MAP - SƠ ĐỒ KHO THỰC TẾ
+   Auto-responsive cho mọi kích cỡ màn hình
+   ========================================================= */
+
+:root {
+    --border-color: #1e293b;
+    --border-light: rgba(255,255,255,0.4);
+    --border-dark: rgba(0,0,0,0.15);
+    /* Màu nền gốc */
+    --bg-c: #fce4d6;
+    --bg-b: #fff2cc;
+    --bg-a: #e2f0d9;
+    --bg-e: #e6b8e6;
+    --bg-f: #d9d9d9;
+    --bg-d: #dbeef3;
+    --bg-gate: #ffff00;
+    --bg-exit: #ff4d4d;
+    --aisle-line: #e0e0e0;
+    /* ⭐ KÍCH THƯỚC TỰ ĐỘNG CO GIÃN */
+    --cell: clamp(10px, 1.4vw, 20px);
+    --row-h: clamp(48px, 8vh, 100px);
+    --box-d-w: clamp(28px, 3.2vw, 45px);
+    --box-d-h: clamp(48px, 7vh, 85px);
+    --box-f3-h: clamp(45px, 6.5vh, 80px);
+    --grid-top: clamp(28px, 5vh, 40px);
+    --grid-mid: clamp(20px, 3vw, 50px); /* ⭐ Giảm từ 40-80px → 20-50px */
+    --main-top: clamp(60px, 15vh, 120px);
+    --main-bottom: clamp(20px, 5vh, 40px);
+    /* Gradient 3D cho từng khu */
+    --grad-c-1: #fef0e4;
+    --grad-c-2: #f5c9a8;
+    --grad-b-1: #fff8d8;
+    --grad-b-2: #ebd98a;
+    --grad-a-1: #eaf7e0;
+    --grad-a-2: #b8dcae;
+    --grad-e-1: #f0d4f0;
+    --grad-e-2: #c694c6;
+    --grad-f-1: #e8e8e8;
+    --grad-f-2: #b8b8b8;
+    --grad-d-1: #e4f2f7;
+    --grad-d-2: #a8c8d4;
+    /* Màu khi có hàng */
+    --grad-stock-1: #d4f5dd;
+    --grad-stock-2: #6ee7a3;
+    --border-stock: #16a34a;
+    /* Shadow 3D */
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.08);
+    --shadow-md: 0 2px 6px rgba(0,0,0,0.12);
+    --shadow-lg: 0 4px 12px rgba(0,0,0,0.15);
+    --shadow-inset-top: inset 0 1px 0 rgba(255,255,255,0.7);
+    --shadow-inset-bot: inset 0 -2px 4px rgba(0,0,0,0.08);
+    /* Transition dùng chung */
+    --transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* =========================================================
+   WRAPPER AUTO SCALE
+   ========================================================= */
+.warehouse-scale-wrapper {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    padding: clamp(4px, 1vh, 12px);
+}
+
+.warehouse-scale-inner {
+    width: 1400px;
+    height: 800px;
+    transform-origin: center center;
+    transition: transform 0.2s ease-out;
+    flex-shrink: 0;
+}
+
+    .warehouse-scale-inner .warehouse-container {
+        width: 100%;
+        height: 100%;
+        flex: none;
+    }
+
+/* =========================================================
+   CONTAINER CHÍNH
+   ========================================================= */
+.warehouse-container {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    border: 1px solid #cbd5e1;
+    background: linear-gradient(180deg, #fafbfc 0%, #f1f5f9 100%);
+    border-radius: 8px;
+    overflow: hidden;
+    width: 100%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+/* =========================================================
+   LAYOUT CHÍNH
+   ========================================================= */
+.top-header-row {
+    position: absolute;
+    top: 0;
+    left: 56.4%;
+    display: flex;
+    align-items: center;
+    z-index: 2;
+}
+
+.d-group {
+    display: flex;
+    gap: 1px;
+}
+
+.d-spacer {
+    width: clamp(10px, 1.5vw, 20px);
+}
+
+.main-body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--main-top);
+    bottom: var(--main-bottom);
+    z-index: 1;
+}
+
+.left-column {
+    position: absolute;
+    left: 0;
+    top: clamp(-20px, -3vh, -10px);
+    width: 44.3%;
+    height: calc(100% + 10px);
+}
+
+.group-c {
+    display: flex;
+    flex-direction: column;
+}
+
+.horizontal-aisle {
+    height: clamp(20px, 4vh, 80px);
+    width: 100%;
+    background: transparent;
+}
+
+.row-b-a {
+    display: flex;
+    height: var(--row-h);
+}
+
+/* ⭐ Lối đi C-B ngắn (B gần C) */
+.horizontal-aisle.aisle-cb {
+    height: clamp(15px, 2.5vh, 40px);
+}
+
+/* ⭐ Lối đi B-A dài (B xa A) */
+.horizontal-aisle.aisle-ba {
+    height: clamp(60px, 12vh, 180px);
+}
+
+/* =========================================================
+   CỘT PHẢI: E + F  (F = E, thu nhỏ bề ngang)
+   ========================================================= */
+.right-column {
+    position: absolute;
+    left: 56.4%;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    /* ⭐ E : khoảng giữa : F = 1 : mid : 1  → E và F BẰNG NHAU */
+    grid-template-columns: 2.8fr var(--grid-mid) 1fr;
+    grid-template-rows: var(--grid-top) repeat(7, 1fr) 1fr;
+}
+
+.group-e {
+    grid-column: 1;
+    grid-row: 2 / 8; /* ⭐ E kết thúc sớm, chừa đường đi */
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    align-self: start;
+    gap: 2px;
+}
+
+.group-f-vertical {
+    grid-column: 3;
+    grid-row: 2 / 9; /* ⭐ F kết thúc sớm, không chiếm hết */
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+}
+
+/* =========================================================
+   CÁC Ô TRONG SƠ ĐỒ
+   ========================================================= */
+
+/* ----- Khu D ----- */
+.box-d {
+    width: var(--box-d-w);
+    height: var(--box-d-h);
+    border: 1px solid #1e293b;
+    background: linear-gradient(180deg, var(--grad-d-1) 0%, var(--grad-d-2) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(9px, 0.9vw, 12px);
+    font-weight: 700;
+    color: #1e3a5f;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    border-radius: 3px;
+    box-shadow: var(--shadow-sm), var(--shadow-inset-top);
+    position: relative;
+    overflow: hidden;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+}
+
+    .box-d::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 40%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.5), transparent);
+        pointer-events: none;
+        border-radius: 3px 3px 0 0;
+    }
+
+    .box-d:hover {
+        background: linear-gradient(180deg, #c7e4ee 0%, #8ab4c4 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.18), var(--shadow-inset-top);
+    }
+
+    .box-d:active {
+        transform: translateY(0) scale(0.97);
+        box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .box-d.has-stock {
+        background: linear-gradient(180deg, var(--grad-stock-1) 0%, var(--grad-stock-2) 100%);
+        border-color: var(--border-stock);
+        color: #064e3b;
+        box-shadow: 0 0 0 1px rgba(22,163,74,0.3), 0 2px 6px rgba(22,163,74,0.25), var(--shadow-inset-top);
+    }
+
+/* ----- Khu C ----- */
+.box-c {
+    height: var(--row-h);
+    width: 100%;
+    border: 1px solid #1e293b;
+    background: linear-gradient(135deg, var(--grad-c-1) 0%, var(--grad-c-2) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(13px, 1.4vw, 18px);
+    font-weight: 800;
+    color: #7c2d12;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm), var(--shadow-inset-top);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+
+    .box-c::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 35%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.45), transparent);
+        pointer-events: none;
+    }
+
+    .box-c:hover {
+        background: linear-gradient(135deg, #ffd4b8 0%, #e8a682 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(124,45,18,0.22), var(--shadow-inset-top);
+    }
+
+    .box-c:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow: inset 0 3px 6px rgba(0,0,0,0.18);
+    }
+
+    .box-c.has-stock {
+        background: linear-gradient(135deg, var(--grad-stock-1) 0%, var(--grad-stock-2) 100%);
+        border-color: var(--border-stock);
+        color: #064e3b;
+        box-shadow: 0 0 0 1px rgba(22,163,74,0.3), 0 3px 8px rgba(22,163,74,0.25), var(--shadow-inset-top);
+    }
+
+/* ----- Khu A & B ----- */
+.box-b, .box-a {
+    flex: 1;
+    height: var(--row-h);
+    border: 1px solid #1e293b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(13px, 1.4vw, 18px);
+    font-weight: 800;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm), var(--shadow-inset-top);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+
+    .box-b::before, .box-a::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 35%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.45), transparent);
+        pointer-events: none;
+    }
+
+.box-b {
+    background: linear-gradient(135deg, var(--grad-b-1) 0%, var(--grad-b-2) 100%);
+    color: #713f12;
+}
+
+.box-a {
+    background: linear-gradient(135deg, var(--grad-a-1) 0%, var(--grad-a-2) 100%);
+    color: #14532d;
+}
+
+.box-b:hover {
+    background: linear-gradient(135deg, #fff9c4 0%, #d4bc5c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(113,63,18,0.22), var(--shadow-inset-top);
+}
+
+.box-a:hover {
+    background: linear-gradient(135deg, #dcf5cc 0%, #92c987 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(20,83,45,0.22), var(--shadow-inset-top);
+}
+
+.box-b:active, .box-a:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.18);
+}
+
+/* ----- Khu E ----- */
+.box-e {
+    flex: 1;
+    border: 1px solid #1e293b;
+    background: linear-gradient(135deg, var(--grad-e-1) 0%, var(--grad-e-2) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(12px, 1.2vw, 16px);
+    font-weight: 800;
+    color: #581c87;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    min-height: 0;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm), var(--shadow-inset-top);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+
+    .box-e::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 35%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.4), transparent);
+        pointer-events: none;
+    }
+
+    .box-e:hover {
+        background: linear-gradient(135deg, #e8c4e8 0%, #b078b0 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(88,28,135,0.25), var(--shadow-inset-top);
+    }
+
+    .box-e:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow: inset 0 3px 6px rgba(0,0,0,0.18);
+    }
+
+    .box-e.has-stock {
+        background: linear-gradient(135deg, var(--grad-stock-1) 0%, var(--grad-stock-2) 100%);
+        border-color: var(--border-stock);
+        color: #064e3b;
+    }
+
+/* ----- Khu F ----- */
+.box-f {
+    width: 100%;
+    border: 1px solid #1e293b;
+    border-right: none;
+    background: linear-gradient(135deg, var(--grad-f-1) 0%, var(--grad-f-2) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(13px, 1.4vw, 18px);
+    font-weight: 800;
+    color: #1f2937;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    border-radius: 4px 0 0 4px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm), var(--shadow-inset-top);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+
+    .box-f::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 35%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.5), transparent);
+        pointer-events: none;
+    }
+
+    .box-f:hover {
+        background: linear-gradient(135deg, #d8d8d8 0%, #9c9c9c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(31,41,55,0.22), var(--shadow-inset-top);
+    }
+
+    .box-f:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow: inset 0 3px 6px rgba(0,0,0,0.18);
+    }
+
+    .box-f.has-stock {
+        background: linear-gradient(135deg, var(--grad-stock-1) 0%, var(--grad-stock-2) 100%);
+        border-color: var(--border-stock);
+        color: #064e3b;
+    }
+
+/* ⭐ F2 giới hạn chiều cao */
+.box-f2 {
+    height: clamp(80px, 15vh, 140px);
+    flex: none;
+}
+
+.box-f1 {
+    flex: 1;
+    min-height: 0;
+}
+
+/* ----- F3 ----- */
+.box-f3 {
+    grid-column: 1 / 4;
+    grid-row: 9;
+    border: 1px solid #1e293b;
+    background: linear-gradient(135deg, var(--grad-f-1) 0%, var(--grad-f-2) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(12px, 1.2vw, 16px);
+    font-weight: 800;
+    color: #1f2937;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    height: var(--box-f3-h);
+    align-self: start;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm), var(--shadow-inset-top);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+
+    .box-f3::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 35%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.5), transparent);
+        pointer-events: none;
+    }
+
+    .box-f3:hover {
+        background: linear-gradient(135deg, #d8d8d8 0%, #9c9c9c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(31,41,55,0.22), var(--shadow-inset-top);
+    }
+
+    .box-f3:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow: inset 0 3px 6px rgba(0,0,0,0.18);
+    }
+
+    .box-f3.has-stock {
+        background: linear-gradient(135deg, var(--grad-stock-1) 0%, var(--grad-stock-2) 100%);
+        border-color: var(--border-stock);
+        color: #064e3b;
+    }
+
+/* =========================================================
+   NHÃN LỐI VÀO/RA
+   ========================================================= */
+.entry-exit-label {
+    position: absolute;
+    background: linear-gradient(180deg, #fff68a 0%, #f5d820 100%);
+    padding: 3px 10px;
+    font-size: clamp(10px, 1vw, 14px);
+    font-weight: 800;
+    color: #422006;
+    border: 1px solid #a16207;
+    z-index: 10;
+    white-space: nowrap;
+    height: clamp(20px, 3vh, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: clamp(100px, 12vw, 160px);
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 6px rgba(161,98,7,0.35), inset 0 1px 0 rgba(255,255,255,0.7);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+
+    .entry-exit-label.top {
+        top: 0;
+        left: 50%;
+        transform: translate(-50%, 0);
+    }
+
+    .entry-exit-label.bottom {
+        bottom: 0;
+        left: 50%;
+        transform: translate(-50%, 0);
+    }
+
+/* =========================================================
+   NHÃN THOÁT HIỂM — FIX ĐÈ LÊN KHU D
+   ========================================================= */
+.exit-label {
+    position: absolute;
+    background: linear-gradient(180deg, #ff6b6b 0%, #dc2626 100%);
+    color: #fff;
+    padding: 2px 5px;
+    font-size: clamp(8px, 0.75vw, 10px);
+    font-weight: 700;
+    border: 1px solid #991b1b;
+    border-radius: 5px;
+    z-index: 10;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    height: clamp(20px, 3vh, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    box-shadow: 0 2px 8px rgba(239,68,68,0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    animation: exitPulse 2.5s ease-in-out infinite;
+}
+
+
+
+    .exit-label.top-right {
+        top: 0;
+        right: 0;
+    }
+
+@keyframes exitPulse {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(239,68,68,0.45), inset 0 1px 0 rgba(255,255,255,0.3), 0 0 0 0 rgba(239,68,68,0.5);
+    }
+
+    50% {
+        box-shadow: 0 2px 8px rgba(239,68,68,0.45), inset 0 1px 0 rgba(255,255,255,0.3), 0 0 0 6px rgba(239,68,68,0);
+    }
+}
+
+/* =========================================================
+   ANIMATION CHO Ô CÓ HÀNG
+   ========================================================= */
+@keyframes stockGlow {
+    0%, 100% {
+        box-shadow: 0 0 0 1px rgba(22,163,74,0.3), 0 2px 6px rgba(22,163,74,0.25), inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    50% {
+        box-shadow: 0 0 0 2px rgba(22,163,74,0.5), 0 3px 10px rgba(22,163,74,0.4), inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+}
+
+.box-a.has-stock,
+.box-b.has-stock,
+.box-c.has-stock,
+.box-d.has-stock,
+.box-e.has-stock,
+.box-f.has-stock,
+.box-f3.has-stock {
+    animation: stockGlow 3s ease-in-out infinite;
+}
+
+/* =========================================================
+   HIỆU ỨNG VÀO TRANG
+   ========================================================= */
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.warehouse-scale-wrapper {
+    animation: fadeSlideIn 0.4s ease-out;
+}
+
+/* =========================================================
+   TOOLTIP KHI HOVER
+   ========================================================= */
+.box-a:hover::after,
+.box-b:hover::after,
+.box-c:hover::after,
+.box-d:hover::after,
+.box-e:hover::after,
+.box-f:hover::after,
+.box-f3:hover::after {
+    content: attr(data-loc);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: clamp(9px, 0.9vw, 11px);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    animation: fadeSlideIn 0.2s ease-out;
+}
+
+.box-b:hover::after,
+.box-a:hover::after {
+    content: attr(data-rack);
+}
+
+/* =========================================================
+   MEDIA QUERIES — Fallback cho màn hình đặc biệt
+   ========================================================= */
+
+/* Màn hình rất thấp */
+@media (max-height: 600px) {
+    :root {
+        --row-h: 45px;
+        --box-d-h: 45px;
+        --box-f3-h: 40px;
+        --main-top: 55px;
+        --main-bottom: 18px;
+        --grid-top: 26px;
+    }
+
+    .clock-container {
+        display: none;
+    }
+}
+
+@media (max-height: 500px) {
+    :root {
+        --row-h: 38px;
+        --box-d-h: 38px;
+        --box-f3-h: 34px;
+        --main-top: 48px;
+        --main-bottom: 14px;
+    }
+
+    .entry-exit-label {
+        font-size: 10px;
+        min-width: 80px;
+    }
+}
+
+/* Màn hình rất hẹp */
+@media (max-width: 800px) {
+    .warehouse-scale-inner {
+        width: 1100px;
+        height: 700px;
+    }
+}
+
+@media (max-width: 500px) {
+    .warehouse-scale-inner {
+        width: 900px;
+        height: 600px;
+    }
+}
+/* Đổi màu riêng cho ô C4 */
+.box-c-custom {
+    background: linear-gradient(135deg, #fce7f3 0%, #f9a8d4 100%); /* Màu Hồng */
+    color: #831843;
+}
+
+    .box-c-custom:hover {
+        background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%);
+        box-shadow: 0 6px 14px rgba(131,24,67,0.25), var(--shadow-inset-top);
+    }
