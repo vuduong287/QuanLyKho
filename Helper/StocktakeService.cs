@@ -1191,14 +1191,12 @@ namespace QuanLyKho.Services
                         // ==========================================
                         // B7. CẬP NHẬT STOCKTAKEDETAILS → HẾT LỆCH
                         // ==========================================
-                        string updateDetailQuery = @"
-                            UPDATE StocktakeDetails 
-                            SET ActualQuantity = SystemQuantity,
-                                CountStatus = 3,
-                                CountedBy = @CountedBy,
-                                CountedDate = GETDATE(),
-                                Notes = ISNULL(Notes, '') + ' | ĐC ' + @SourceType + ' detail#' + CAST(@SourceDetailID AS NVARCHAR) + ' (lô #' + CAST(@BatchID AS NVARCHAR) + '): ' + @Reason
-                            WHERE StocktakeDetailID = @ID";
+                        string updateBatchQuery = @"
+                            UPDATE InventoryBatch 
+                            SET RemainingQuantity = @RemainingQuantity,
+                                Quantity = @Quantity,
+                                Status = CASE WHEN @RemainingQuantity = 0 THEN 0 ELSE 1 END
+                            WHERE BatchID = @BatchID";
 
                         using (SqlCommand cmd = new SqlCommand(updateDetailQuery, conn, transaction))
                         {
